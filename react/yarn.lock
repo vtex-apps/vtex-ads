@@ -1841,10 +1841,10 @@
   dependencies:
     cross-fetch "^4.1.0"
 
-"@vtex/ads-stories@^0.10.0":
-  version "0.10.0"
-  resolved "https://registry.yarnpkg.com/@vtex/ads-stories/-/ads-stories-0.10.0.tgz#21f6956ac549916952e5c3862346000fd3e683d3"
-  integrity sha512-7Eyi9vZhvnBnKm836VHq8tjEnzkdjnksB7RUzgefBAZQIXngrpUePG3mlVMmuC0iTMU0gungM70c6WYChPHEfA==
+"@vtex/ads-stories@^0.10.1":
+  version "0.10.1"
+  resolved "https://registry.yarnpkg.com/@vtex/ads-stories/-/ads-stories-0.10.1.tgz#74995f052249514d778ffc95f67991103e2e81e3"
+  integrity sha512-u4YYOZw2dLrhs5xgY9qrbMDhYgCUPnRj5RIKv+NY2tPFuheAK/6v6C6Wby0cdO7r769QqSKDu94abJ6+lRqc8Q==
   dependencies:
     "@vtex/ads-core" "^0.6.1"
     lit "^3.3.3"

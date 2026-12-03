@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-03
+
 ### Fixed
 
 - Republish of 0.2.1, whose publish did not complete, with the same code.

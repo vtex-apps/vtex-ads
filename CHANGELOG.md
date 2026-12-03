@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Updated `@vtex/ads-stories` to `0.10.1`.
+
 ## [0.2.0] - 2026-11-26
 
 ### Added

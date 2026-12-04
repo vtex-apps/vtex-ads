@@ -186,10 +186,10 @@ The following table describes the props for the ad display blocks:
 | Prop name | Type | Description | Default value | Block name |
 | :--- | :--- | :--- | :--- | :--- |
 | `active` | `boolean` | Shows the block when `true` and hides it when `false`. | `true` | `vtex-ads-banner`, `vtex-ads-shelf`, `vtex-ads-products`, `vtex-ads-sponsored-brands`, `vtex-ads-stories` |
-| `placementName` | `string` | Placement name registered in the **VTEX Ads** platform. | `banner` in the **Site Editor**. If omitted in theme code, `placement_banner_default`. | `vtex-ads-banner` |
-| `placementName` | `string` | Placement name registered in the **VTEX Ads** platform. | `products` in the **Site Editor**. If omitted in theme code, `placement_product_default`. | `vtex-ads-shelf` |
-| `placementName` | `string` | Placement name registered in the **VTEX Ads** platform. | `products` in the **Site Editor**. If omitted in theme code, `placement_product_default`. | `vtex-ads-products` |
-| `placementName` | `string` | Placement name registered in the **VTEX Ads** platform. | `placement_sb_default` in the **Site Editor**. If omitted in theme code, `placement_sponsored_brand_default`. | `vtex-ads-sponsored-brands` |
+| `placementName` | `string` | Placement name for the ad region. Registering it on the **VTEX Ads** platform is optional. | `banner` in the **Site Editor**. If omitted in theme code, `placement_banner_default`. | `vtex-ads-banner` |
+| `placementName` | `string` | Placement name for the ad region. Registering it on the **VTEX Ads** platform is optional. | `products` in the **Site Editor**. If omitted in theme code, `placement_product_default`. | `vtex-ads-shelf` |
+| `placementName` | `string` | Placement name for the ad region. Registering it on the **VTEX Ads** platform is optional. | `products` in the **Site Editor**. If omitted in theme code, `placement_product_default`. | `vtex-ads-products` |
+| `placementName` | `string` | Placement name for the ad region. Registering it on the **VTEX Ads** platform is optional. | `placement_sb_default` in the **Site Editor**. If omitted in theme code, `placement_sponsored_brand_default`. | `vtex-ads-sponsored-brands` |
 | `size` | `string` | Media size registered in the **VTEX Ads** platform. | `banner` for `vtex-ads-banner`; none for `vtex-ads-sponsored-brands` | `vtex-ads-banner`, `vtex-ads-sponsored-brands` |
 | `sizeMobile` | `string` | Media size for mobile devices registered in the **VTEX Ads** platform. If you omit it, the block uses `size`. | None | `vtex-ads-banner`, `vtex-ads-sponsored-brands` |
 | `quantity` | `number` | Number of ads to request. | `1` for banners and `20` for sponsored products | `vtex-ads-banner`, `vtex-ads-shelf`, `vtex-ads-products` |
@@ -208,7 +208,7 @@ The following table describes the props for the `vtex-ads-stories` block:
 
 | Prop name | Type | Description | Default value |
 | :--- | :--- | :--- | :--- |
-| `placement` | `string` | **Story** placement configured for your store in the **VTEX Ads** platform. | `home_stories` |
+| `placement` | `string` | **Story** placement name of your choice. Registering it on the **VTEX Ads** platform is optional. | `home_stories` |
 | `quantity` | `number` | Number of **Story** ads to request. | `8` |
 | `slideDuration` | `number` | Time, in milliseconds, that each **Story** stays highlighted. Use `0` to turn off the automatic advance. | `5000` |
 | `inactiveAutoplay` | `boolean` | When `true`, **Story** ads that aren't highlighted also play their video, muted. | `false` |

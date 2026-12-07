@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-07
+
 ### Added
 
 - `docs/README.md`, the app documentation rendered on the Developers Portal. It covers installation, the available blocks, and the `vtex-ads-stories` block, including the Story enablement requirement, props, appearance options, and CSS handles.

@@ -1834,19 +1834,19 @@
   resolved "https://registry.yarnpkg.com/@types/zen-observable/-/zen-observable-0.8.7.tgz#114e2ffc8d5be4915fdd5bc90668fc0ceaadb760"
   integrity sha512-LKzNTjj+2j09wAo/vvVjzgw5qckJJzhdGgWHW7j69QIGdq/KnZrMAMIHQiWGl3Ccflh5/CudBAntTPYdprPltA==
 
-"@vtex/ads-core@^0.6.1":
-  version "0.6.1"
-  resolved "https://registry.yarnpkg.com/@vtex/ads-core/-/ads-core-0.6.1.tgz#29e6fd421d1172b5499e666e11e5367da09cace1"
-  integrity sha512-fxx4LwnBnIqTxc8yh6ETLcf78IFhnOiL0WHV+7nA09UgheE/0nDUKHyMqPzCLUnMMVwgXKxJLCLAOj97Jxtj7w==
+"@vtex/ads-core@^1.0.0":
+  version "1.0.0"
+  resolved "https://registry.yarnpkg.com/@vtex/ads-core/-/ads-core-1.0.0.tgz#4b4f4a286d13930920d41e66cd3c21aa22f74bbf"
+  integrity sha512-616+Rn7C3Nqm3nkqiESg35wHB+215YMTRhPGPASaLHYwaE0748vfTzRB9o9tXfFdN9mKl8J5LBQOL+oiNvdMSg==
   dependencies:
     cross-fetch "^4.1.0"
 
-"@vtex/ads-stories@^0.10.1":
-  version "0.10.1"
-  resolved "https://registry.yarnpkg.com/@vtex/ads-stories/-/ads-stories-0.10.1.tgz#74995f052249514d778ffc95f67991103e2e81e3"
-  integrity sha512-u4YYOZw2dLrhs5xgY9qrbMDhYgCUPnRj5RIKv+NY2tPFuheAK/6v6C6Wby0cdO7r769QqSKDu94abJ6+lRqc8Q==
+"@vtex/ads-stories@^1.0.0":
+  version "1.0.0"
+  resolved "https://registry.yarnpkg.com/@vtex/ads-stories/-/ads-stories-1.0.0.tgz#1ce3926f593d2a7fedc8e7748f3d422ee425a2db"
+  integrity sha512-mgRdScHsRz3UX9bzDoZ1kGV8hXcGWrmY6yfPpYjYZAyCoB85LSXr0TuqMiXNCUPSTJfOIasyF1Z6EpkntQWqFQ==
   dependencies:
-    "@vtex/ads-core" "^0.6.1"
+    "@vtex/ads-core" "^1.0.0"
     lit "^3.3.3"
 
 "@vtex/test-tools@^3.4.3":

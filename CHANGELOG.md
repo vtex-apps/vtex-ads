@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-09
+
 ### Changed
 
 - Updated `@vtex/ads-stories` to `1.0.0`, its first stable release. The Story product card and player now show the product's name and image from the Intelligent Search request, with placeholders while it runs.

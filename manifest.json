@@ -1,7 +1,7 @@
 {
   "vendor": "vtex",
   "name": "vtex-ads",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "title": "VTEX Ads",
   "description": "Storefront app de integração com o sistema de anúncios VTEX Ads para Store Framework.",
   "builders": {

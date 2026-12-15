@@ -3,8 +3,6 @@ import { TextEncoder } from 'util'
 
 import React from 'react'
 import { renderHook } from '@vtex/test-tools/react'
-import { rest } from 'msw'
-import { setupServer } from 'msw/node'
 
 import { VTEXAdsProvider, useAds } from '../hooks/useAds'
 import { postNewtailMediaConversionURL } from '../services'
@@ -31,15 +29,26 @@ const EMAIL_HASHED = createHash('sha256')
   .update(EMAIL.trim().toLowerCase())
   .digest('hex')
 
-const masterDataRequests: string[] = []
+// URLs of every request made through XMLHttpRequest (used by axios) or
+// fetch. Neither reaches the network: open() records and does nothing, so a
+// later send() fails, and fetch rejects.
+const requestedUrls: string[] = []
 
-const server = setupServer(
-  rest.all('*/api/dataentities/*', (req, res, ctx) => {
-    masterDataRequests.push(req.url.toString())
+const recordRequests = () => {
+  jest
+    .spyOn(XMLHttpRequest.prototype, 'open')
+    .mockImplementation((_method: string, url: string) => {
+      requestedUrls.push(String(url))
+    })
+  Object.defineProperty(window, 'fetch', {
+    configurable: true,
+    value: jest.fn((input: RequestInfo) => {
+      requestedUrls.push(typeof input === 'string' ? input : input.url)
 
-    return res(ctx.status(403))
+      return Promise.reject(new Error('No network in tests'))
+    }),
   })
-)
+}
 
 const order = {
   visitorContactInfo: [EMAIL, 'Shopper'],
@@ -85,18 +94,18 @@ beforeAll(() => {
     configurable: true,
     value: TextEncoder,
   })
-  server.listen({ onUnhandledRequest: 'error' })
-})
-
-afterAll(() => {
-  server.close()
 })
 
 beforeEach(() => {
-  masterDataRequests.length = 0
+  requestedUrls.length = 0
+  recordRequests()
   ;(window as unknown as { newtailMedia: unknown }).newtailMedia = {
     publisherId: PUBLISHER_ID,
   }
+})
+
+afterEach(() => {
+  jest.restoreAllMocks()
 })
 
 describe('useAds', () => {
@@ -140,7 +149,9 @@ describe('useAds', () => {
 
       await result.current.handleConversion(order)
 
-      expect(masterDataRequests).toEqual([])
+      expect(
+        requestedUrls.filter((url) => url.includes('/api/dataentities'))
+      ).toEqual([])
     })
 
     it('never puts the plaintext email in the payload', async () => {

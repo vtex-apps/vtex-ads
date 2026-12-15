@@ -7,25 +7,13 @@ import { rest } from 'msw'
 import { setupServer } from 'msw/node'
 
 import { VTEXAdsProvider, useAds } from '../hooks/useAds'
-import { SESSION_ID_COOKIE } from '../hooks/useSessionData'
 import { postNewtailMediaConversionURL } from '../services'
-
-let mockSession: unknown
-
-jest.mock(
-  'vtex.session-client',
-  () => ({ useRenderSession: () => ({ session: mockSession }) }),
-  { virtual: true }
-)
-
-jest.mock(
-  'vtex.render-runtime',
-  () => ({
-    canUseDOM: true,
-    useRuntime: () => ({ query: {}, route: {} }),
-  }),
-  { virtual: true }
-)
+import {
+  loggedInSession,
+  sendBeacon,
+  setSession,
+  setSessionCookie,
+} from '../jest/helpers'
 
 jest.mock(
   'vtex.device-detector',
@@ -52,20 +40,6 @@ const server = setupServer(
     return res(ctx.status(403))
   })
 )
-
-const sendBeacon = jest.fn()
-
-const setSessionCookie = (value: string) => {
-  document.cookie = `${SESSION_ID_COOKIE}=${value}; path=/`
-}
-
-const clearSessionCookie = () => {
-  document.cookie = `${SESSION_ID_COOKIE}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`
-}
-
-const loggedInSession = (profileId: string) => ({
-  namespaces: { profile: { id: { value: profileId } } },
-})
 
 const order = {
   visitorContactInfo: [EMAIL, 'Shopper'],
@@ -119,17 +93,10 @@ afterAll(() => {
 })
 
 beforeEach(() => {
-  sendBeacon.mockReset()
   masterDataRequests.length = 0
-  clearSessionCookie()
-  mockSession = undefined
   ;(window as unknown as { newtailMedia: unknown }).newtailMedia = {
     publisherId: PUBLISHER_ID,
   }
-  Object.defineProperty(navigator, 'sendBeacon', {
-    configurable: true,
-    value: sendBeacon,
-  })
 })
 
 describe('useAds', () => {
@@ -156,7 +123,7 @@ describe('useAds', () => {
 
     it('sends the session profile id as user_id when the shopper is logged in', async () => {
       setSessionCookie('mac-id')
-      mockSession = loggedInSession('profile-1')
+      setSession(loggedInSession('profile-1'))
       const { result } = renderConversion()
 
       await result.current.handleConversion(order)

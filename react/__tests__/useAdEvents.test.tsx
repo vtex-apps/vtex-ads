@@ -1,35 +1,14 @@
 import { act, renderHook } from '@vtex/test-tools/react'
 
 import { useAdsEvents } from '../hooks/useAdEvents'
-import { SESSION_ID_COOKIE } from '../hooks/useSessionData'
-
-let mockSession: unknown
-
-jest.mock(
-  'vtex.session-client',
-  () => ({ useRenderSession: () => ({ session: mockSession }) }),
-  { virtual: true }
-)
-
-jest.mock('vtex.render-runtime', () => ({ canUseDOM: true }), {
-  virtual: true,
-})
+import {
+  loggedInSession,
+  sendBeacon,
+  setSession,
+  setSessionCookie,
+} from '../jest/helpers'
 
 const EVENT_URL = 'https://events.newtail-media.newtail.com.br/v1/beacon/view/1'
-
-const sendBeacon = jest.fn()
-
-const setSessionCookie = (value: string) => {
-  document.cookie = `${SESSION_ID_COOKIE}=${value}; path=/`
-}
-
-const clearSessionCookie = () => {
-  document.cookie = `${SESSION_ID_COOKIE}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`
-}
-
-const loggedInSession = (profileId: string) => ({
-  namespaces: { profile: { id: { value: profileId } } },
-})
 
 const elapse = (ms: number) => {
   act(() => {
@@ -39,13 +18,6 @@ const elapse = (ms: number) => {
 
 beforeEach(() => {
   jest.useFakeTimers()
-  sendBeacon.mockReset()
-  clearSessionCookie()
-  mockSession = undefined
-  Object.defineProperty(navigator, 'sendBeacon', {
-    configurable: true,
-    value: sendBeacon,
-  })
 })
 
 afterEach(() => {
@@ -86,7 +58,7 @@ describe('useAdsEvents fireEvent', () => {
     result.current.fireEvent({ url: EVENT_URL })
     elapse(1000)
 
-    mockSession = loggedInSession('profile-1')
+    setSession(loggedInSession('profile-1'))
     rerender()
     setSessionCookie('mac-id')
     elapse(1000)

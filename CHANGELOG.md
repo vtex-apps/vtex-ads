@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Conversion tracking no longer searches the Master Data `CL` entity by email from the storefront. Since Master Data made PII fields private, that request fails with 403 for shoppers who are not logged in. The conversion now sends the session profile id as `user_id`, or the hashed email when there is no logged-in shopper, as it already did when the search failed. The shopper's email is no longer written to the browser console.
+
 ## [0.2.4] - 2026-12-09
 
 ### Changed

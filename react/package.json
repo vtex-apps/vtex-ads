@@ -54,5 +54,10 @@
   },
   "resolutions": {
     "graphql": "14.6.0"
+  },
+  "jest": {
+    "setupFilesAfterEnv": [
+      "<rootDir>/jest/setup.ts"
+    ]
   }
 }

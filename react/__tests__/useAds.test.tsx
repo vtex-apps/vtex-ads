@@ -1,0 +1,176 @@
+import { createHash, webcrypto } from 'crypto'
+import { TextEncoder } from 'util'
+
+import React from 'react'
+import { renderHook } from '@vtex/test-tools/react'
+
+import { VTEXAdsProvider, useAds } from '../hooks/useAds'
+import { postNewtailMediaConversionURL } from '../services'
+import {
+  loggedInSession,
+  sendBeacon,
+  setSession,
+  setSessionCookie,
+} from '../jest/helpers'
+
+jest.mock(
+  'vtex.device-detector',
+  () => ({ useDevice: () => ({ isMobile: false }) }),
+  { virtual: true }
+)
+
+jest.mock('vtex.product-context', () => ({ useProduct: () => undefined }), {
+  virtual: true,
+})
+
+const PUBLISHER_ID = 'publisher-1'
+const EMAIL = 'Shopper@Example.com '
+const EMAIL_HASHED = createHash('sha256')
+  .update(EMAIL.trim().toLowerCase())
+  .digest('hex')
+
+// URLs of every request made through XMLHttpRequest (used by axios) or
+// fetch. Neither reaches the network: open() records and does nothing, so a
+// later send() fails, and fetch rejects.
+const requestedUrls: string[] = []
+
+const recordRequests = () => {
+  jest
+    .spyOn(XMLHttpRequest.prototype, 'open')
+    .mockImplementation((_method: string, url: string) => {
+      requestedUrls.push(String(url))
+    })
+  Object.defineProperty(window, 'fetch', {
+    configurable: true,
+    value: jest.fn((input: RequestInfo) => {
+      requestedUrls.push(typeof input === 'string' ? input : input.url)
+
+      return Promise.reject(new Error('No network in tests'))
+    }),
+  })
+}
+
+const order = {
+  visitorContactInfo: [EMAIL, 'Shopper'],
+  orderGroup: 'group-1',
+  ordersInOrderGroup: ['order-1-01'],
+  transactionDate: '2026-12-15T12:00:00.000Z',
+  transactionProducts: [
+    { sku: 'sku-1', quantity: 2, price: 100, sellingPrice: 90 },
+  ],
+} as unknown as Order
+
+const readBlob = (blob: Blob) =>
+  new Promise<string>((resolve) => {
+    const reader = new FileReader()
+
+    reader.onload = () => resolve(reader.result as string)
+    reader.readAsText(blob)
+  })
+
+const sentConversion = async () => {
+  expect(sendBeacon).toHaveBeenCalledTimes(1)
+  const [[url, blob]] = sendBeacon.mock.calls
+
+  expect(url).toBe(postNewtailMediaConversionURL)
+
+  return readBlob(blob)
+}
+
+const renderConversion = () =>
+  renderHook(() => useAds(), {
+    wrapper: ({ children }: { children?: React.ReactNode }) => (
+      <VTEXAdsProvider adType="conversion">{children}</VTEXAdsProvider>
+    ),
+  })
+
+beforeAll(() => {
+  // jsdom has no Web Crypto or TextEncoder; Node provides both.
+  Object.defineProperty(window, 'crypto', {
+    configurable: true,
+    value: webcrypto,
+  })
+  Object.defineProperty(window, 'TextEncoder', {
+    configurable: true,
+    value: TextEncoder,
+  })
+})
+
+beforeEach(() => {
+  requestedUrls.length = 0
+  recordRequests()
+  ;(window as unknown as { newtailMedia: unknown }).newtailMedia = {
+    publisherId: PUBLISHER_ID,
+  }
+})
+
+afterEach(() => {
+  jest.restoreAllMocks()
+})
+
+describe('useAds', () => {
+  describe('handleConversion', () => {
+    it('sends the hashed email as user_id when the shopper is not logged in', async () => {
+      setSessionCookie('mac-id')
+      const { result } = renderConversion()
+
+      await result.current.handleConversion(order)
+
+      expect(JSON.parse(await sentConversion())).toEqual({
+        publisher_id: PUBLISHER_ID,
+        user_id: EMAIL_HASHED,
+        email_hashed: EMAIL_HASHED,
+        session_id: 'mac-id',
+        order_id: 'order-1-01',
+        items: [
+          { sku: 'sku-1', quantity: 2, price: 100, promotional_price: 90 },
+        ],
+        created_at: '2026-12-15T12:00:00.000Z',
+        channel: 'ecommerce',
+      })
+    })
+
+    it('sends the session profile id as user_id when the shopper is logged in', async () => {
+      setSessionCookie('mac-id')
+      setSession(loggedInSession('profile-1'))
+      const { result } = renderConversion()
+
+      await result.current.handleConversion(order)
+
+      const body = JSON.parse(await sentConversion())
+
+      expect(body.user_id).toBe('profile-1')
+      expect(body.email_hashed).toBe(EMAIL_HASHED)
+    })
+
+    it('does not request Master Data', async () => {
+      setSessionCookie('mac-id')
+      const { result } = renderConversion()
+
+      await result.current.handleConversion(order)
+
+      expect(
+        requestedUrls.filter((url) => url.includes('/api/dataentities'))
+      ).toEqual([])
+    })
+
+    it('never puts the plaintext email in the payload', async () => {
+      setSessionCookie('mac-id')
+      const { result } = renderConversion()
+
+      await result.current.handleConversion(order)
+
+      expect((await sentConversion()).toLowerCase()).not.toContain(
+        'shopper@example.com'
+      )
+    })
+
+    it('does not send the conversion without a session id', async () => {
+      const { result } = renderConversion()
+
+      await result.current.handleConversion(order)
+
+      expect(sendBeacon).not.toHaveBeenCalled()
+    })
+  })
+})

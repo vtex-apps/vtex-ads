@@ -10,7 +10,6 @@ import React, {
 import { useRuntime } from 'vtex.render-runtime'
 
 import { getNewtailMedia, postNewtailMediaConversionURL } from '../../services'
-import { getUserIdByEmail } from '../../helpers/getUserId'
 import { useAdsEvents } from '../useAdEvents'
 import { getSkusEventData } from '../useNewtailMediaSearch/utils'
 import { useRequestBody } from '../useNewtailMediaSearch/formatRequestBody'
@@ -258,19 +257,7 @@ const VTEXAdsProvider: React.FC<VTEXAdsProviderType> = ({
         return
       }
 
-      let verifiedUserId: string | null = userId
-
       const [email] = data.visitorContactInfo
-
-      if (!userId) {
-        await getUserIdByEmail(email)
-          .then((responseUserId) => {
-            verifiedUserId = responseUserId
-          })
-          .catch((error) => {
-            console.error('Error:', error)
-          })
-      }
 
       const formatItens = (listProducts: ProductOrder[]) =>
         listProducts.map((item) => ({
@@ -284,7 +271,7 @@ const VTEXAdsProvider: React.FC<VTEXAdsProviderType> = ({
 
       const body = {
         publisher_id: publisherId,
-        user_id: verifiedUserId ?? emailHashed,
+        user_id: userId ?? emailHashed,
         email_hashed: emailHashed,
         session_id: sessionId,
         order_id: data.ordersInOrderGroup?.[0] || data.orderGroup,
